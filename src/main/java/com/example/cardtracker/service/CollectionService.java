@@ -1,20 +1,19 @@
 package com.example.cardtracker.service;
 
 import com.example.cardtracker.domain.dto.CollectionItemResponse;
+import com.example.cardtracker.domain.dto.CollectionWriteResponse;
 import com.example.cardtracker.domain.entity.AppUser;
 import com.example.cardtracker.domain.entity.Card;
-import com.example.cardtracker.domain.entity.CardAttribute;
 import com.example.cardtracker.domain.entity.UserCollectionItem;
 import com.example.cardtracker.repository.AppUserRepository;
 import com.example.cardtracker.repository.CardRepository;
 import com.example.cardtracker.repository.UserCollectionItemRepository;
+import com.example.cardtracker.service.mapper.CollectionMapper;
 import com.example.cardtracker.support.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class CollectionService {
@@ -22,23 +21,26 @@ public class CollectionService {
     private final AppUserRepository appUserRepository;
     private final CardRepository cardRepository;
     private final UserCollectionItemRepository userCollectionItemRepository;
+    private final CollectionMapper collectionMapper;
 
     public CollectionService(AppUserRepository appUserRepository,
                              CardRepository cardRepository,
-                             UserCollectionItemRepository userCollectionItemRepository) {
+                             UserCollectionItemRepository userCollectionItemRepository,
+                             CollectionMapper collectionMapper) {
         this.appUserRepository = appUserRepository;
         this.cardRepository = cardRepository;
         this.userCollectionItemRepository = userCollectionItemRepository;
+        this.collectionMapper = collectionMapper;
     }
 
     @Transactional
-    public UserCollectionItem upsertCollectionItem(String username,
-                                                   String displayName,
-                                                   Long cardId,
-                                                   Integer quantityOwned,
-                                                   Integer quantityFoil,
-                                                   Integer quantityAltArt,
-                                                   String notes) {
+    public CollectionWriteResponse upsertCollectionItem(String username,
+                                                        String displayName,
+                                                        Long cardId,
+                                                        Integer quantityOwned,
+                                                        Integer quantityFoil,
+                                                        Integer quantityAltArt,
+                                                        String notes) {
         AppUser user = appUserRepository.findByUsername(username)
                 .orElseGet(() -> {
                     AppUser newUser = new AppUser();
@@ -60,31 +62,14 @@ public class CollectionService {
         item.setQuantityAltArt(quantityAltArt != null ? quantityAltArt : 0);
         item.setNotes(notes);
 
-        return userCollectionItemRepository.save(item);
+        item = userCollectionItemRepository.save(item);
+
+        return collectionMapper.toWriteResponse(item);
     }
 
     @Transactional(readOnly = true)
     public List<CollectionItemResponse> getCollectionByUsername(String username) {
         List<UserCollectionItem> items = userCollectionItemRepository.findByUser_Username(username);
-
-        return items.stream().map(item -> {
-            Map<String, String> attributes = new LinkedHashMap<>();
-            for (CardAttribute attribute : item.getCard().getAttributes()) {
-                attributes.put(attribute.getAttributeName(), attribute.getAttributeValue());
-            }
-
-            return CollectionItemResponse.builder()
-                    .username(item.getUser().getUsername())
-                    .cardId(item.getCard().getId())
-                    .cardName(item.getCard().getName())
-                    .cardNumber(item.getCard().getCardNumber())
-                    .rarity(item.getCard().getRarity())
-                    .quantityOwned(item.getQuantityOwned())
-                    .quantityFoil(item.getQuantityFoil())
-                    .quantityAltArt(item.getQuantityAltArt())
-                    .notes(item.getNotes())
-                    .attributes(attributes)
-                    .build();
-        }).toList();
+        return items.stream().map(collectionMapper::toReadResponse).toList();
     }
 }

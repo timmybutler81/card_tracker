@@ -9,5 +9,4 @@ public class CardTrackerApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(CardTrackerApplication.class, args);
 	}
-
 }

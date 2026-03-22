@@ -1,11 +1,10 @@
 package com.example.cardtracker.controller;
 
 import com.example.cardtracker.domain.dto.ImportBySourceRequest;
+import com.example.cardtracker.domain.dto.ImportResponse;
 import com.example.cardtracker.service.CardImportService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/import")
@@ -18,11 +17,7 @@ public class ImportController {
     }
 
     @PostMapping("/source")
-    public ResponseEntity<Map<String, Object>> importBySource(@RequestBody ImportBySourceRequest request) {
-        int importedCount = cardImportService.importBySourceId(request.getImportSourceId());
-        return ResponseEntity.ok(Map.of(
-                "success", true,
-                "importedCount", importedCount
-        ));
+    public ResponseEntity<ImportResponse> importBySource(@RequestBody ImportBySourceRequest request) {
+        return ResponseEntity.ok(cardImportService.importBySourceId(request.getImportSourceId()));
     }
 }

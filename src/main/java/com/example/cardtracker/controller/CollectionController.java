@@ -1,8 +1,8 @@
 package com.example.cardtracker.controller;
 
 import com.example.cardtracker.domain.dto.CollectionItemResponse;
+import com.example.cardtracker.domain.dto.CollectionWriteResponse;
 import com.example.cardtracker.domain.dto.UpsertCollectionItemRequest;
-import com.example.cardtracker.domain.entity.UserCollectionItem;
 import com.example.cardtracker.service.CollectionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,7 +20,9 @@ public class CollectionController {
     }
 
     @PostMapping("/items")
-    public ResponseEntity<UserCollectionItem> upsertCollectionItem(@RequestBody UpsertCollectionItemRequest request) {
+    public ResponseEntity<CollectionWriteResponse> upsertCollectionItem(
+            @RequestBody UpsertCollectionItemRequest request
+    ) {
         return ResponseEntity.ok(
                 collectionService.upsertCollectionItem(
                         request.getUsername(),

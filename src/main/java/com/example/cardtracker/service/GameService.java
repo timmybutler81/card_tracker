@@ -30,6 +30,7 @@ public class GameService {
         Game game = new Game();
         game.setName(name);
         game.setCode(code);
+        game.setActive(true);
         return gameRepository.save(game);
     }
 
@@ -43,6 +44,7 @@ public class GameService {
         cardSet.setName(name);
         cardSet.setSetCode(setCode);
         cardSet.setAlias(alias);
+        cardSet.setActive(true);
         return cardSetRepository.save(cardSet);
     }
 
@@ -66,6 +68,7 @@ public class GameService {
         source.setSetCode(setCode);
         source.setSourceUrl(sourceUrl);
         source.setProviderType(providerType);
+        source.setActive(true);
         return importSourceRepository.save(source);
     }
 }
